@@ -55,11 +55,8 @@ export default function InstallmentCalculator() {
           <Star className="w-8 h-8 text-gold" />
         </div>
         <h1 className="text-3xl font-bold text-foreground tracking-tight">
-          Исламская рассрочка
+          Исламская рассрочка Юсра
         </h1>
-        <p className="text-muted-foreground mt-2 text-sm">
-          Без банка · Халяль · Только по Чеченской Республике
-        </p>
       </div>
 
       {/* Card */}
