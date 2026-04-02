@@ -185,7 +185,7 @@ export default function InstallmentCalculator() {
               {withDown && (
                 <div className="flex justify-between items-center py-2">
                   <span className="text-sm text-muted-foreground">
-                    Первый взнос ({downPercent}%)
+                    Первый взнос ({result.downPercent.toFixed(0)}%)
                   </span>
                   <span className="font-bold text-foreground">
                     {formatNumber(result.downPayment)} ₽
