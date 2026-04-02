@@ -47,8 +47,17 @@ export default function InstallmentCalculator() {
     setPrice(digits);
   };
 
+  const handleDownPaymentInput = (val: string) => {
+    const digits = val.replace(/\D/g, "");
+    setDownPaymentInput(digits);
+  };
+
   const displayPrice = price
     ? new Intl.NumberFormat("ru-RU").format(Number(price))
+    : "";
+
+  const displayDownPayment = downPaymentInput
+    ? new Intl.NumberFormat("ru-RU").format(Number(downPaymentInput))
     : "";
 
 
