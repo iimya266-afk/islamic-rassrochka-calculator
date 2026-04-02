@@ -9,7 +9,7 @@ const RATES_WITHOUT_DOWNPAYMENT: Record<number, number> = {
   3: 20, 4: 23, 5: 25, 6: 27, 7: 31, 8: 33, 9: 36, 10: 38, 11: 44, 12: 48,
 };
 
-const DOWN_PAYMENT_PRESETS = [10, 20, 30, 40, 50];
+const DOWN_PAYMENT_PRESETS = [10, 20, 30, 40, 50, 60, 70];
 
 const formatNumber = (n: number) =>
   new Intl.NumberFormat("ru-RU").format(Math.round(n));
