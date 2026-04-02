@@ -9,7 +9,7 @@ const RATES_WITHOUT_DOWNPAYMENT: Record<number, number> = {
   3: 20, 4: 23, 5: 25, 6: 27, 7: 31, 8: 33, 9: 36, 10: 38, 11: 44, 12: 48,
 };
 
-const DOWN_PAYMENT_PRESETS = [10, 20, 30, 40, 50, 60, 70];
+
 
 const formatNumber = (n: number) =>
   new Intl.NumberFormat("ru-RU").format(Math.round(n));
@@ -18,34 +18,46 @@ export default function InstallmentCalculator() {
   const [price, setPrice] = useState<string>("");
   const [months, setMonths] = useState(6);
   const [withDown, setWithDown] = useState(true);
-  const [downPercent, setDownPercent] = useState(20);
+  const [downPaymentInput, setDownPaymentInput] = useState<string>("");
   const [showTerms, setShowTerms] = useState(false);
 
   const numPrice = Number(price.replace(/\s/g, "")) || 0;
+  const numDownPayment = Number(downPaymentInput.replace(/\s/g, "")) || 0;
 
   const result = useMemo(() => {
     if (!numPrice) return null;
     const rates = withDown ? RATES_WITH_DOWNPAYMENT : RATES_WITHOUT_DOWNPAYMENT;
     const markup = rates[months] / 100;
-    const downPayment = withDown ? numPrice * (downPercent / 100) : 0;
+    const downPayment = withDown ? Math.min(numDownPayment, numPrice) : 0;
     const remaining = numPrice - downPayment;
     const totalWithMarkup = remaining * (1 + markup);
     const monthly = totalWithMarkup / months;
+    const downPercent = numPrice > 0 ? (downPayment / numPrice) * 100 : 0;
     return {
       downPayment,
+      downPercent,
       totalWithMarkup: totalWithMarkup + downPayment,
       monthly,
       markup: rates[months],
     };
-  }, [numPrice, months, withDown, downPercent]);
+  }, [numPrice, months, withDown, numDownPayment]);
 
   const handlePriceInput = (val: string) => {
     const digits = val.replace(/\D/g, "");
     setPrice(digits);
   };
 
+  const handleDownPaymentInput = (val: string) => {
+    const digits = val.replace(/\D/g, "");
+    setDownPaymentInput(digits);
+  };
+
   const displayPrice = price
     ? new Intl.NumberFormat("ru-RU").format(Number(price))
+    : "";
+
+  const displayDownPayment = downPaymentInput
+    ? new Intl.NumberFormat("ru-RU").format(Number(downPaymentInput))
     : "";
 
 
@@ -110,34 +122,33 @@ export default function InstallmentCalculator() {
             </div>
           </div>
 
-          {/* Down payment selector - only when withDown */}
+          {/* Down payment input - only when withDown */}
           {withDown && (
             <div className="animate-fade-in-up">
               <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">
-                Первый взнос — {downPercent}%
-                {numPrice > 0 && (
+                Первый взнос
+                {result && numPrice > 0 && numDownPayment > 0 && (
                   <span className="text-gold ml-1 normal-case">
-                    ({formatNumber(numPrice * downPercent / 100)} ₽)
+                    ({result.downPercent.toFixed(0)}% от стоимости)
                   </span>
                 )}
               </label>
-
-              {/* Preset buttons */}
-              <div className="grid grid-cols-7 gap-1.5">
-                {DOWN_PAYMENT_PRESETS.map((p) => (
-                  <button
-                    key={p}
-                    onClick={() => setDownPercent(p)}
-                    className={`py-2.5 rounded-lg text-sm font-semibold transition-all ${
-                      downPercent === p
-                        ? "bg-gold text-accent-foreground shadow-md shadow-gold/30 scale-105"
-                        : "bg-secondary text-muted-foreground hover:bg-muted hover:text-foreground"
-                    }`}
-                  >
-                    {p}%
-                  </button>
-                ))}
+              <div className="relative">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={displayDownPayment}
+                  onChange={(e) => handleDownPaymentInput(e.target.value)}
+                  placeholder="Введите сумму взноса"
+                  className="w-full h-14 px-4 pr-12 bg-secondary border-2 border-transparent rounded-xl text-xl font-bold text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-gold transition-colors"
+                />
+                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground font-semibold">
+                  ₽
+                </span>
               </div>
+              {numDownPayment > 0 && numPrice > 0 && numDownPayment >= numPrice && (
+                <p className="text-xs text-destructive mt-1">Взнос не может быть больше стоимости товара</p>
+              )}
             </div>
           )}
 
@@ -174,7 +185,7 @@ export default function InstallmentCalculator() {
               {withDown && (
                 <div className="flex justify-between items-center py-2">
                   <span className="text-sm text-muted-foreground">
-                    Первый взнос ({downPercent}%)
+                    Первый взнос ({result.downPercent.toFixed(0)}%)
                   </span>
                   <span className="font-bold text-foreground">
                     {formatNumber(result.downPayment)} ₽
