@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Calculator, CreditCard, Banknote, ChevronDown, Star, Minus, Plus } from "lucide-react";
+import { Calculator, CreditCard, Banknote, ChevronDown, Star } from "lucide-react";
 
 const RATES_WITH_DOWNPAYMENT: Record<number, number> = {
   3: 15, 4: 16, 5: 17, 6: 21, 7: 24, 8: 27, 9: 30, 10: 33, 11: 36, 12: 40,
@@ -9,7 +9,7 @@ const RATES_WITHOUT_DOWNPAYMENT: Record<number, number> = {
   3: 20, 4: 23, 5: 25, 6: 27, 7: 31, 8: 33, 9: 36, 10: 38, 11: 44, 12: 48,
 };
 
-const DOWN_PAYMENT_PRESETS = [10, 20, 30, 40, 50];
+const DOWN_PAYMENT_PRESETS = [10, 20, 30, 40, 50, 60, 70];
 
 const formatNumber = (n: number) =>
   new Intl.NumberFormat("ru-RU").format(Math.round(n));
@@ -48,9 +48,6 @@ export default function InstallmentCalculator() {
     ? new Intl.NumberFormat("ru-RU").format(Number(price))
     : "";
 
-  const adjustDown = (delta: number) => {
-    setDownPercent((prev) => Math.min(90, Math.max(5, prev + delta)));
-  };
 
   return (
     <div className="w-full max-w-lg mx-auto">
@@ -126,51 +123,20 @@ export default function InstallmentCalculator() {
               </label>
 
               {/* Preset buttons */}
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => adjustDown(-5)}
-                  className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shrink-0"
-                >
-                  <Minus className="w-4 h-4" />
-                </button>
-
-                <div className="flex-1 grid grid-cols-5 gap-1.5">
-                  {DOWN_PAYMENT_PRESETS.map((p) => (
-                    <button
-                      key={p}
-                      onClick={() => setDownPercent(p)}
-                      className={`py-2.5 rounded-lg text-sm font-semibold transition-all ${
-                        downPercent === p
-                          ? "bg-gold text-accent-foreground shadow-md shadow-gold/30 scale-105"
-                          : "bg-secondary text-muted-foreground hover:bg-muted hover:text-foreground"
-                      }`}
-                    >
-                      {p}%
-                    </button>
-                  ))}
-                </div>
-
-                <button
-                  onClick={() => adjustDown(5)}
-                  className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shrink-0"
-                >
-                  <Plus className="w-4 h-4" />
-                </button>
-              </div>
-
-              {/* Slider */}
-              <input
-                type="range"
-                min={5}
-                max={90}
-                step={1}
-                value={downPercent}
-                onChange={(e) => setDownPercent(Number(e.target.value))}
-                className="w-full mt-3 h-2 rounded-full appearance-none cursor-pointer bg-secondary accent-gold [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-gold [&::-webkit-slider-thumb]:shadow-md [&::-webkit-slider-thumb]:shadow-gold/30 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-gold [&::-moz-range-thumb]:border-0"
-              />
-              <div className="flex justify-between text-[10px] text-muted-foreground/50 mt-1">
-                <span>5%</span>
-                <span>90%</span>
+              <div className="grid grid-cols-7 gap-1.5">
+                {DOWN_PAYMENT_PRESETS.map((p) => (
+                  <button
+                    key={p}
+                    onClick={() => setDownPercent(p)}
+                    className={`py-2.5 rounded-lg text-sm font-semibold transition-all ${
+                      downPercent === p
+                        ? "bg-gold text-accent-foreground shadow-md shadow-gold/30 scale-105"
+                        : "bg-secondary text-muted-foreground hover:bg-muted hover:text-foreground"
+                    }`}
+                  >
+                    {p}%
+                  </button>
+                ))}
               </div>
             </div>
           )}
