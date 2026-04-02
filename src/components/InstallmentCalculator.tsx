@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Calculator, CreditCard, Banknote, ChevronDown, Star, Minus, Plus } from "lucide-react";
+import { Calculator, CreditCard, Banknote, ChevronDown, Star } from "lucide-react";
 
 const RATES_WITH_DOWNPAYMENT: Record<number, number> = {
   3: 15, 4: 16, 5: 17, 6: 21, 7: 24, 8: 27, 9: 30, 10: 33, 11: 36, 12: 40,
