@@ -22,22 +22,25 @@ export default function InstallmentCalculator() {
   const [showTerms, setShowTerms] = useState(false);
 
   const numPrice = Number(price.replace(/\s/g, "")) || 0;
+  const numDownPayment = Number(downPaymentInput.replace(/\s/g, "")) || 0;
 
   const result = useMemo(() => {
     if (!numPrice) return null;
     const rates = withDown ? RATES_WITH_DOWNPAYMENT : RATES_WITHOUT_DOWNPAYMENT;
     const markup = rates[months] / 100;
-    const downPayment = withDown ? numPrice * (downPercent / 100) : 0;
+    const downPayment = withDown ? Math.min(numDownPayment, numPrice) : 0;
     const remaining = numPrice - downPayment;
     const totalWithMarkup = remaining * (1 + markup);
     const monthly = totalWithMarkup / months;
+    const downPercent = numPrice > 0 ? (downPayment / numPrice) * 100 : 0;
     return {
       downPayment,
+      downPercent,
       totalWithMarkup: totalWithMarkup + downPayment,
       monthly,
       markup: rates[months],
     };
-  }, [numPrice, months, withDown, downPercent]);
+  }, [numPrice, months, withDown, numDownPayment]);
 
   const handlePriceInput = (val: string) => {
     const digits = val.replace(/\D/g, "");
