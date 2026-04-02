@@ -18,7 +18,7 @@ export default function InstallmentCalculator() {
   const [price, setPrice] = useState<string>("");
   const [months, setMonths] = useState(6);
   const [withDown, setWithDown] = useState(true);
-  const [downPercent, setDownPercent] = useState(20);
+  const [downPaymentInput, setDownPaymentInput] = useState<string>("");
   const [showTerms, setShowTerms] = useState(false);
 
   const numPrice = Number(price.replace(/\s/g, "")) || 0;
