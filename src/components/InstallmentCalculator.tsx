@@ -48,9 +48,6 @@ export default function InstallmentCalculator() {
     ? new Intl.NumberFormat("ru-RU").format(Number(price))
     : "";
 
-  const adjustDown = (delta: number) => {
-    setDownPercent((prev) => Math.min(90, Math.max(5, prev + delta)));
-  };
 
   return (
     <div className="w-full max-w-lg mx-auto">
