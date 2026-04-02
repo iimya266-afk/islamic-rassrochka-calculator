@@ -122,34 +122,33 @@ export default function InstallmentCalculator() {
             </div>
           </div>
 
-          {/* Down payment selector - only when withDown */}
+          {/* Down payment input - only when withDown */}
           {withDown && (
             <div className="animate-fade-in-up">
               <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">
-                Первый взнос — {downPercent}%
-                {numPrice > 0 && (
+                Первый взнос
+                {result && numPrice > 0 && numDownPayment > 0 && (
                   <span className="text-gold ml-1 normal-case">
-                    ({formatNumber(numPrice * downPercent / 100)} ₽)
+                    ({result.downPercent.toFixed(0)}% от стоимости)
                   </span>
                 )}
               </label>
-
-              {/* Preset buttons */}
-              <div className="grid grid-cols-7 gap-1.5">
-                {DOWN_PAYMENT_PRESETS.map((p) => (
-                  <button
-                    key={p}
-                    onClick={() => setDownPercent(p)}
-                    className={`py-2.5 rounded-lg text-sm font-semibold transition-all ${
-                      downPercent === p
-                        ? "bg-gold text-accent-foreground shadow-md shadow-gold/30 scale-105"
-                        : "bg-secondary text-muted-foreground hover:bg-muted hover:text-foreground"
-                    }`}
-                  >
-                    {p}%
-                  </button>
-                ))}
+              <div className="relative">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={displayDownPayment}
+                  onChange={(e) => handleDownPaymentInput(e.target.value)}
+                  placeholder="Введите сумму взноса"
+                  className="w-full h-14 px-4 pr-12 bg-secondary border-2 border-transparent rounded-xl text-xl font-bold text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-gold transition-colors"
+                />
+                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground font-semibold">
+                  ₽
+                </span>
               </div>
+              {numDownPayment > 0 && numPrice > 0 && numDownPayment >= numPrice && (
+                <p className="text-xs text-destructive mt-1">Взнос не может быть больше стоимости товара</p>
+              )}
             </div>
           )}
 
