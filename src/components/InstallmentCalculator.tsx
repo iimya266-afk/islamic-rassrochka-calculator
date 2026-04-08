@@ -60,7 +60,7 @@ export default function InstallmentCalculator() {
           <Star className="w-8 h-8 text-gold" />
         </div>
         <h1 className="text-3xl font-bold text-foreground tracking-tight">
-          Исламская рассрочка Yusra
+          Исламская рассрочка Finance
         </h1>
       </div>
 
