@@ -11,6 +11,8 @@ const RATES_WITHOUT_DOWNPAYMENT: Record<number, number> = {
 
 
 
+const roundTo50 = (n: number) => Math.round(n / 50) * 50;
+
 const formatNumber = (n: number) =>
   new Intl.NumberFormat("ru-RU").format(Math.round(n));
 
