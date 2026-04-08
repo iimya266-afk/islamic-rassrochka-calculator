@@ -20,17 +20,15 @@ export default function InstallmentCalculator() {
   const [price, setPrice] = useState<string>("");
   const [months, setMonths] = useState(6);
   const [withDown, setWithDown] = useState(true);
-  const [downPaymentInput, setDownPaymentInput] = useState<string>("");
   const [showTerms, setShowTerms] = useState(false);
 
   const numPrice = Number(price.replace(/\s/g, "")) || 0;
-  const numDownPayment = Number(downPaymentInput.replace(/\s/g, "")) || 0;
 
   const result = useMemo(() => {
     if (!numPrice) return null;
     const rates = withDown ? RATES_WITH_DOWNPAYMENT : RATES_WITHOUT_DOWNPAYMENT;
     const markup = rates[months] / 100;
-    const downPayment = withDown ? Math.min(numDownPayment, numPrice) : 0;
+    const downPayment = withDown ? numPrice * 0.2 : 0;
     const remaining = numPrice - downPayment;
     const totalWithMarkup = remaining * (1 + markup);
     const monthly = roundTo50(totalWithMarkup / months);
@@ -42,24 +40,15 @@ export default function InstallmentCalculator() {
       monthly,
       markup: rates[months],
     };
-  }, [numPrice, months, withDown, numDownPayment]);
+  }, [numPrice, months, withDown]);
 
   const handlePriceInput = (val: string) => {
     const digits = val.replace(/\D/g, "");
     setPrice(digits);
   };
 
-  const handleDownPaymentInput = (val: string) => {
-    const digits = val.replace(/\D/g, "");
-    setDownPaymentInput(digits);
-  };
-
   const displayPrice = price
     ? new Intl.NumberFormat("ru-RU").format(Number(price))
-    : "";
-
-  const displayDownPayment = downPaymentInput
-    ? new Intl.NumberFormat("ru-RU").format(Number(downPaymentInput))
     : "";
 
 
@@ -123,36 +112,6 @@ export default function InstallmentCalculator() {
               </span>
             </div>
           </div>
-
-          {/* Down payment input - only when withDown */}
-          {withDown && (
-            <div className="animate-fade-in-up">
-              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">
-                Первый взнос
-                {result && numPrice > 0 && numDownPayment > 0 && (
-                  <span className="text-gold ml-1 normal-case">
-                    ({result.downPercent.toFixed(0)}% от стоимости)
-                  </span>
-                )}
-              </label>
-              <div className="relative">
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={displayDownPayment}
-                  onChange={(e) => handleDownPaymentInput(e.target.value)}
-                  placeholder="Введите сумму взноса"
-                  className="w-full h-14 px-4 pr-12 bg-secondary border-2 border-transparent rounded-xl text-xl font-bold text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-gold transition-colors"
-                />
-                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground font-semibold">
-                  ₽
-                </span>
-              </div>
-              {numDownPayment > 0 && numPrice > 0 && numDownPayment >= numPrice && (
-                <p className="text-xs text-destructive mt-1">Взнос не может быть больше стоимости товара</p>
-              )}
-            </div>
-          )}
 
           {/* Month selector */}
           <div>
