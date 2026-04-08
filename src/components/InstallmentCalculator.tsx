@@ -33,7 +33,7 @@ export default function InstallmentCalculator() {
     const downPayment = withDown ? Math.min(numDownPayment, numPrice) : 0;
     const remaining = numPrice - downPayment;
     const totalWithMarkup = remaining * (1 + markup);
-    const monthly = totalWithMarkup / months;
+    const monthly = roundTo50(totalWithMarkup / months);
     const downPercent = numPrice > 0 ? (downPayment / numPrice) * 100 : 0;
     return {
       downPayment,
